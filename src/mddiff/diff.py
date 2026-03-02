@@ -296,9 +296,7 @@ def _apply_context(lines: List[DiffLine], context: int | None) -> Tuple[DiffLine
     prev_right = 0
 
     for start, end in blocks:
-        header = _make_hunk_header(lines, start, end, prev_left, prev_right)
-        if header is not None:
-            filtered.append(header)
+        filtered.append(_make_hunk_header(lines, start, end, prev_left, prev_right))
         block_lines = lines[start : end + 1]
         filtered.extend(block_lines)
 
@@ -318,7 +316,7 @@ def _make_hunk_header(
     end: int,
     prev_left: int,
     prev_right: int,
-) -> DiffLine | None:
+) -> DiffLine:
     """Create a synthetic skipped-line header for a context block."""
     block = lines[start : end + 1]
     left_numbers = [line.left_lineno for line in block if line.left_lineno is not None]

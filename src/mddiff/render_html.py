@@ -312,28 +312,17 @@ def _render_unified_line_html(
             classes,
             opts,
             entry_kind=ChangeType.EDITED,
-            marker_char="",
-            side=None,
             left_lineno=line.left_lineno,
             right_lineno=line.right_lineno,
         )
         return (combined_entry,)
-
-    entry_kind = line.kind
-    marker_char = {
-        ChangeType.UNCHANGED: "",
-        ChangeType.INSERTED: "",
-        ChangeType.DELETED: "",
-    }.get(entry_kind, "")
 
     return (
         _render_unified_entry(
             line,
             classes,
             opts,
-            entry_kind=entry_kind,
-            marker_char=marker_char,
-            side="right" if entry_kind is ChangeType.INSERTED else "left",
+            entry_kind=line.kind,
             left_lineno=line.left_lineno,
             right_lineno=line.right_lineno,
         ),
@@ -346,8 +335,6 @@ def _render_unified_entry(
     opts: HtmlRenderOptions,
     *,
     entry_kind: ChangeType,
-    marker_char: str,
-    side: str | None,
     left_lineno: int | None,
     right_lineno: int | None,
 ) -> str:
@@ -370,7 +357,7 @@ def _render_unified_entry(
             + _render_gutter(None, "right", classes, hidden=True)
         )
 
-    content_html = _render_unified_content(line, entry_kind, side, classes)
+    content_html = _render_unified_content(line, entry_kind, classes)
     has_content = bool(content_html.strip())
     content_classes = [classes.content, classes.content_unified]
     if not has_content:
@@ -388,16 +375,11 @@ def _render_unified_entry(
 def _render_unified_content(
     line: DiffLine,
     entry_kind: ChangeType,
-    side: str | None,
     classes: _ClassRegistry,
 ) -> str:
     """Render the HTML content span for a unified diff entry."""
     if entry_kind is ChangeType.EDITED:
         return _render_combined_segments(line, classes)
-
-    if line.kind is ChangeType.EDITED and side in {"left", "right"}:
-        return _render_inline_segments(line, side, classes, include_newline=False)
-
     if entry_kind is ChangeType.DELETED:
         return escape(_normalize_unified_text(line.left_text or ""))
     if entry_kind is ChangeType.INSERTED:
@@ -431,8 +413,6 @@ def _render_inline_segments(
     line: DiffLine,
     side: str,
     classes: _ClassRegistry,
-    *,
-    include_newline: bool = True,
 ) -> str:
     """Render inline diff segments for the requested side."""
     segments: Iterable[InlineDiffSegment] = line.segments
@@ -441,12 +421,6 @@ def _render_inline_segments(
         text = _segment_text(segment, side)
         if text is None:
             continue
-        if not include_newline and text == "\n":
-            continue
-        if not include_newline and text.endswith("\n"):
-            text = text.rstrip("\n")
-            if not text:
-                continue
         segment_classes = [classes.segment]
         segment_classes.append(classes.segment_kind(_segment_display_kind(segment, side)))
         segment_classes.append(classes.segment_side(side))

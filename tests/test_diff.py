@@ -107,12 +107,7 @@ def test_diff_context_includes_surrounding_lines():
 
 
 def test_diff_negative_context_raises():
-    left = "alpha\n"
-    right = "beta\n"
+    import pytest
 
-    try:
-        diff(left, right, context=-1)
-    except ValueError as exc:
-        assert "context" in str(exc)
-    else:  # pragma: no cover
-        raise AssertionError("Expected ValueError for negative context")
+    with pytest.raises(ValueError, match="context"):
+        diff("alpha\n", "beta\n", context=-1)
