@@ -57,7 +57,8 @@ def _render_edited_line(line: DiffLine) -> Iterable[str]:
 
 def _render_inline_segments(line: DiffLine, *, side: str) -> str | None:
     """Render inline segments for one side of an edited line."""
-    assert line.kind is ChangeType.EDITED
+    if line.kind is not ChangeType.EDITED:
+        raise ValueError(f"Expected an EDITED line, got {line.kind!r}")
 
     segments = line.segments
     if not segments:
